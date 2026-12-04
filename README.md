@@ -76,8 +76,30 @@ Lab12/
 
 ### Part A – Finite State Machine
 
-Хүлээгдэж буй үр дүн: Mermaid ашиглан Gumball Machine-ийн
-төлөвийн машины диаграм байгуулах.
+The Gumball Machine has three states: IDLE, READY, and SOLD_OUT.
+The FSM contains 13 transitions and 2 initial transitions.
+
+```mermaid
+stateDiagram-v2
+    [*] --> IDLE : new GumballMachine(n) [n > 0]
+    [*] --> SOLD_OUT : new GumballMachine(n) [n == 0]
+
+    IDLE --> READY : insertCoin / hasCoin=true (true)
+    IDLE --> IDLE : ejectCoin / ignored (false)
+    IDLE --> IDLE : turnCrank / ignored (false)
+    IDLE --> IDLE : refill(n) / n>0 add n; n<=0 ignored
+
+    READY --> READY : insertCoin / extra coin returned (false)
+    READY --> IDLE : ejectCoin / hasCoin=false (true)
+    READY --> IDLE : turnCrank [gumballs > 1] / dispense (true)
+    READY --> SOLD_OUT : turnCrank [gumballs == 1] / dispense last gumball (true)
+    READY --> READY : refill(n) / n>0 add n; n<=0 ignored
+
+    SOLD_OUT --> SOLD_OUT : insertCoin / coin returned (false)
+    SOLD_OUT --> SOLD_OUT : ejectCoin / ignored (false)
+    SOLD_OUT --> SOLD_OUT : turnCrank / ignored (false)
+    SOLD_OUT --> IDLE : refill(n) / n>0 add n; n<=0 ignored
+```
 
 ### Part B – Transition Coverage Testing
 
