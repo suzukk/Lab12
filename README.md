@@ -101,10 +101,62 @@ stateDiagram-v2
     SOLD_OUT --> IDLE : refill(n) / n>0 add n; n<=0 ignored
 ```
 
-### Part B – Transition Coverage Testing
 
-Хүлээгдэж буй үр дүн: JUnit 5 ашиглан бүх шилжилтийг тус тусад нь
-шалгах тестүүд боловсруулах.
+### Part B – Шилжилтийн хамрах хүрээний тест (Transition Coverage Testing)
+
+JUnit тестийн багц нийт 16 тестээс бүрдэнэ:
+- Эхний төлөвүүдийг шалгах 2 constructor тест.
+- Төлөвийн машины 13 шилжилт тус бүрийг шалгах тест.
+- `refill()` функцэд 0 болон сөрөг утга өгөх үеийн үйлдлийг шалгах 1 нэмэлт тест.
+
+#### Эхлэлийн төлөвүүд
+
+| Эхлэх нөхцөл | Төлөв | Тестийн нэр |
+|---|---|---|
+| gumballs > 0 | IDLE | constructorWithGumballsStartsIdle |
+| gumballs == 0 | SOLD_OUT | constructorWithZeroGumballsStartsSoldOut |
+
+#### Шилжилтийн хамрах хүрээний хүснэгт
+
+| № | Эхлэх төлөв | Үйлдэл | Нөхцөл (Guard) | Шилжих төлөв | Тестийн нэр |
+|---:|---|---|---|---|---|
+| 1 | IDLE | insertCoin | — | READY | idleInsertCoinMovesToReady |
+| 2 | IDLE | ejectCoin | — | IDLE | idleEjectCoinIsIgnored |
+| 3 | IDLE | turnCrank | — | IDLE | idleTurnCrankIsIgnored |
+| 4 | IDLE | refill(n) | n > 0 | IDLE | idleRefillAddsGumballs |
+| 5 | READY | insertCoin | — | READY | readyInsertCoinReturnsExtraCoin |
+| 6 | READY | ejectCoin | — | IDLE | readyEjectCoinReturnsCoin |
+| 7 | READY | turnCrank | gumballs > 1 | IDLE | readyTurnCrankWithMultipleGumballsDispensesOne |
+| 8 | READY | turnCrank | gumballs == 1 | SOLD_OUT | readyTurnCrankWithLastGumballMovesToSoldOut |
+| 9 | READY | refill(n) | n > 0 | READY | readyRefillAddsGumballsAndStaysReady |
+| 10 | SOLD_OUT | insertCoin | — | SOLD_OUT | soldOutInsertCoinReturnsCoin |
+| 11 | SOLD_OUT | ejectCoin | — | SOLD_OUT | soldOutEjectCoinIsIgnored |
+| 12 | SOLD_OUT | turnCrank | — | SOLD_OUT | soldOutTurnCrankIsIgnored |
+| 13 | SOLD_OUT | refill(n) | n > 0 | IDLE | soldOutRefillMovesToIdle |
+
+`refill(n)` функцэд 0 эсвэл сөрөг утга (`n <= 0`) өгөхөд үйлдэл хийгдэхгүй байх нөхцөлийг `refillWithZeroOrNegativeValueIsIgnored` нэмэлт тестээр шалгасан.
+
+#### Тестийн үр дүн
+
+Ажиллуулсан команд:
+
+```bash
+mvn clean test
+```
+
+Үр дүнгийн файл: `results/mvn-test-B.txt`
+
+- Нийт ажилласан тест: 16
+- Амжилтгүй тест: 0
+- Алдаа: 0
+- Алгассан тест: 0
+- Build үр дүн: SUCCESS
+
+#### Шилжилтийн тестээр юуг шалгаж болох вэ?
+
+Эдгээр тест нь төлөвийн машины тодорхойлсон шилжилт бүрийг шалгаж, тухайн үйлдлийн дараах төлөв, буцаах утга болон бохины үлдэгдэл тоо зөв эсэхийг баталгаажуулна.
+
+Гэхдээ бүх шилжилтийг тус тусад нь шалгасан нь үйлдлүүдийн бүх боломжит дарааллын үед инвариантууд үргэлж биелнэ гэдгийг батлахгүй. Жишээлбэл, хамгийн сүүлийн бохийг гаргах тест нь `SOLD_OUT` төлөв болон бохины үлдэгдлийг шалгадаг боловч `hasCoin()` утгыг шалгадаггүй. Иймээс Part B-ийн тестүүд далд байгаа инвариантын зөрчлийг илрүүлж чадахгүй хэвээр үлдэж болно.
 
 ### Part C – Bounded Model Checking
 
